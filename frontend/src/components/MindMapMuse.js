@@ -292,6 +292,13 @@ const MindMapMuse = () => {
               </div>
             )}
 
+            {/* Helpful Info */}
+            <div className="mb-4 p-3 bg-blue-50 rounded-lg border border-blue-200">
+              <p className="text-sm text-blue-700">
+                💡 <strong>Tip:</strong> Allow microphone access when prompted, or type directly in the transcript box below!
+              </p>
+            </div>
+
             {/* Analyze Button */}
             <Button
               data-testid="analyze-btn"
