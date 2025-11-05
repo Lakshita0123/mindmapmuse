@@ -144,12 +144,12 @@ const MindMapCanvas = ({ nodes, edges }) => {
       });
     });
 
-    // Add level badges
+    // Add level badges inside circles
     nodeGroup.filter(d => d.level > 0).append('text')
       .text(d => `L${d.level}`)
       .attr('text-anchor', 'middle')
-      .attr('dy', 5)
-      .attr('font-size', '10px')
+      .attr('dy', 4)
+      .attr('font-size', '9px')
       .attr('font-weight', 'bold')
       .attr('fill', '#fff');
 
