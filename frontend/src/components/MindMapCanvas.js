@@ -39,21 +39,21 @@ const MindMapCanvas = ({ nodes, edges }) => {
       target: edge.target
     }));
 
-    // Create force simulation with better spacing
+    // Create force simulation with much better spacing
     const simulation = d3.forceSimulation(simulationNodes)
       .force('link', d3.forceLink(simulationLinks)
         .id(d => d.id)
         .distance(d => {
           const sourceNode = simulationNodes.find(n => n.id === d.source.id || n.id === d.source);
-          return sourceNode && sourceNode.level === 0 ? 200 : 150;
+          return sourceNode && sourceNode.level === 0 ? 250 : 180;
         })
       )
-      .force('charge', d3.forceManyBody().strength(-500))
+      .force('charge', d3.forceManyBody().strength(-800))
       .force('center', d3.forceCenter(width / 2, height / 2))
       .force('collision', d3.forceCollide().radius(d => {
-        // Dynamic collision radius based on text length
+        // Much larger collision radius based on text length
         const textLength = d.label.length;
-        return textLength > 15 ? 80 : textLength > 10 ? 70 : 60;
+        return textLength > 15 ? 100 : textLength > 10 ? 85 : 75;
       }));
 
     // Draw links
