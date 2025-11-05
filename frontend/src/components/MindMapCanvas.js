@@ -84,12 +84,11 @@ const MindMapCanvas = ({ nodes, edges }) => {
       .attr('stroke-width', 3)
       .attr('filter', 'drop-shadow(0 4px 6px rgba(0,0,0,0.1))');
 
-    // Add labels
+    // Add labels with better text wrapping
     nodeGroup.append('text')
-      .text(d => d.label)
       .attr('text-anchor', 'middle')
-      .attr('dy', d => d.level === 0 ? -45 : d.level === 1 ? -38 : -32)
-      .attr('font-size', d => d.level === 0 ? '16px' : d.level === 1 ? '14px' : '12px')
+      .attr('dy', d => d.level === 0 ? -50 : d.level === 1 ? -45 : -40)
+      .attr('font-size', d => d.level === 0 ? '15px' : d.level === 1 ? '13px' : '11px')
       .attr('font-weight', d => d.level === 0 ? 'bold' : d.level === 1 ? '600' : 'normal')
       .attr('fill', '#2C3E50')
       .each(function(d) {
@@ -99,18 +98,21 @@ const MindMapCanvas = ({ nodes, edges }) => {
         
         let line = [];
         let lineNumber = 0;
-        const lineHeight = 1.2;
+        const lineHeight = 1.1;
         const dy = parseFloat(text.attr('dy'));
+        const maxWidth = d.level === 0 ? 150 : d.level === 1 ? 130 : 110;
         
-        words.forEach(word => {
+        words.forEach((word, index) => {
           line.push(word);
           const tspan = text.append('tspan')
             .attr('x', 0)
             .attr('y', 0)
-            .attr('dy', `${dy + lineNumber * lineHeight}px`)
+            .attr('dy', `${dy + lineNumber * lineHeight * 14}px`)
             .text(line.join(' '));
           
-          if (tspan.node().getComputedTextLength() > (d.level === 0 ? 140 : d.level === 1 ? 120 : 100)) {
+          const textLength = tspan.node().getComputedTextLength();
+          
+          if (textLength > maxWidth && line.length > 1) {
             line.pop();
             tspan.text(line.join(' '));
             line = [word];
@@ -118,7 +120,7 @@ const MindMapCanvas = ({ nodes, edges }) => {
             text.append('tspan')
               .attr('x', 0)
               .attr('y', 0)
-              .attr('dy', `${dy + lineNumber * lineHeight * 16}px`)
+              .attr('dy', `${dy + lineNumber * lineHeight * 14}px`)
               .text(word);
           }
         });
