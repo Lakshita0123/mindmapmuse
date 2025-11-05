@@ -132,7 +132,7 @@ Rules:
         raise HTTPException(status_code=500, detail=f"Failed to analyze text: {str(e)}")
 
 
-@api_router.post("/mindmaps", response_model=MindMap)
+@api_router.post("/mindmaps", response_model=MindMap, status_code=201)
 async def create_mindmap(mindmap_create: MindMapCreate):
     """
     Save a mind map to the database.
