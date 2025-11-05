@@ -352,19 +352,16 @@ const MindMapMuse = () => {
           {/* Transcript Display */}
           <Card className="p-6 bg-white/80 backdrop-blur-sm shadow-lg border-0">
             <h2 className="text-xl font-semibold mb-4 text-gray-800">Transcript</h2>
-            <div
-              data-testid="transcript-display"
-              className="min-h-[200px] max-h-[400px] overflow-y-auto p-4 bg-gray-50 rounded-xl text-gray-700 leading-relaxed"
-            >
-              {transcript || interimTranscript ? (
-                <>
-                  <span>{transcript}</span>
-                  <span className="text-gray-400 italic">{interimTranscript}</span>
-                </>
-              ) : (
-                <p className="text-gray-400 italic">Your speech will appear here...</p>
-              )}
-            </div>
+            <textarea
+              data-testid="transcript-input"
+              value={transcript}
+              onChange={(e) => setTranscript(e.target.value)}
+              placeholder="Your speech will appear here... or type directly to create a mind map!"
+              className="w-full min-h-[200px] max-h-[400px] p-4 bg-gray-50 rounded-xl text-gray-700 leading-relaxed border-2 border-gray-200 focus:border-green-400 focus:outline-none resize-y"
+            />
+            {interimTranscript && (
+              <p className="mt-2 text-sm text-gray-400 italic">Listening: {interimTranscript}</p>
+            )}
           </Card>
 
           {/* Export Options */}
