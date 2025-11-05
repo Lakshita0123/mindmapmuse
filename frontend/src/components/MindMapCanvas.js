@@ -84,47 +84,65 @@ const MindMapCanvas = ({ nodes, edges }) => {
       .attr('stroke-width', 3)
       .attr('filter', 'drop-shadow(0 4px 6px rgba(0,0,0,0.1))');
 
-    // Add labels with better text wrapping
-    nodeGroup.append('text')
-      .attr('text-anchor', 'middle')
-      .attr('dy', d => d.level === 0 ? -50 : d.level === 1 ? -45 : -40)
-      .attr('font-size', d => d.level === 0 ? '15px' : d.level === 1 ? '13px' : '11px')
-      .attr('font-weight', d => d.level === 0 ? 'bold' : d.level === 1 ? '600' : 'normal')
-      .attr('fill', '#2C3E50')
-      .each(function(d) {
-        const text = d3.select(this);
-        const words = d.label.split(/\s+/);
-        text.text('');
-        
-        let line = [];
-        let lineNumber = 0;
-        const lineHeight = 1.1;
-        const dy = parseFloat(text.attr('dy'));
-        const maxWidth = d.level === 0 ? 150 : d.level === 1 ? 130 : 110;
-        
-        words.forEach((word, index) => {
-          line.push(word);
-          const tspan = text.append('tspan')
-            .attr('x', 0)
-            .attr('y', 0)
-            .attr('dy', `${dy + lineNumber * lineHeight * 14}px`)
-            .text(line.join(' '));
-          
-          const textLength = tspan.node().getComputedTextLength();
-          
-          if (textLength > maxWidth && line.length > 1) {
-            line.pop();
-            tspan.text(line.join(' '));
-            line = [word];
-            lineNumber++;
-            text.append('tspan')
-              .attr('x', 0)
-              .attr('y', 0)
-              .attr('dy', `${dy + lineNumber * lineHeight * 14}px`)
-              .text(word);
-          }
-        });
+    // Add background rectangles for labels
+    nodeGroup.each(function(d) {
+      const group = d3.select(this);
+      const words = d.label.split(/\s+/);
+      const maxWidth = d.level === 0 ? 160 : d.level === 1 ? 140 : 120;
+      
+      // Create temporary text to measure
+      const tempText = group.append('text')
+        .attr('font-size', d.level === 0 ? '14px' : d.level === 1 ? '12px' : '11px')
+        .attr('font-weight', d.level === 0 ? 'bold' : d.level === 1 ? '600' : 'normal')
+        .style('visibility', 'hidden');
+      
+      let lines = [];
+      let currentLine = [];
+      
+      words.forEach(word => {
+        currentLine.push(word);
+        tempText.text(currentLine.join(' '));
+        if (tempText.node().getComputedTextLength() > maxWidth && currentLine.length > 1) {
+          currentLine.pop();
+          lines.push(currentLine.join(' '));
+          currentLine = [word];
+        }
       });
+      if (currentLine.length > 0) {
+        lines.push(currentLine.join(' '));
+      }
+      tempText.remove();
+      
+      // Calculate dimensions
+      const lineHeight = 16;
+      const padding = 8;
+      const rectHeight = (lines.length * lineHeight) + (padding * 2);
+      const rectWidth = maxWidth + (padding * 2);
+      const yOffset = d.level === 0 ? -55 : d.level === 1 ? -50 : -48;
+      
+      // Add background rectangle
+      group.append('rect')
+        .attr('x', -rectWidth / 2)
+        .attr('y', yOffset - padding)
+        .attr('width', rectWidth)
+        .attr('height', rectHeight)
+        .attr('fill', 'white')
+        .attr('stroke', colorScale(d.level))
+        .attr('stroke-width', 2)
+        .attr('rx', 6)
+        .attr('filter', 'drop-shadow(0 2px 4px rgba(0,0,0,0.1))');
+      
+      // Add text lines
+      lines.forEach((line, i) => {
+        group.append('text')
+          .attr('text-anchor', 'middle')
+          .attr('y', yOffset + (i * lineHeight) + 4)
+          .attr('font-size', d.level === 0 ? '14px' : d.level === 1 ? '12px' : '11px')
+          .attr('font-weight', d.level === 0 ? 'bold' : d.level === 1 ? '600' : 'normal')
+          .attr('fill', '#2C3E50')
+          .text(line);
+      });
+    });
 
     // Add level badges
     nodeGroup.filter(d => d.level > 0).append('text')
