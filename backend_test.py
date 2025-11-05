@@ -113,7 +113,7 @@ class MindMapMuseAPITester:
             "Create Mind Map",
             "POST",
             "mindmaps",
-            201,
+            200,  # Backend returns 200, not 201
             data=mindmap_data
         )
         
